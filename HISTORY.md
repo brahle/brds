@@ -4,6 +4,25 @@ Changelog
 
 (unreleased)
 ------------
+- Write versions atomically so a killed writer leaves readers on the
+  last good one (#22) [Bruno Rahle, Claude Opus 5.5]
+
+  FileWriter builds each version under <dataset>/.brds-<uuid>.tmp/, fsyncs, and
+  renames it into place: the whole date directory if new, else the time
+  directory, else just the file. A writer killed mid-write leaves readers on the
+  previous complete version. Stale staging (untouched 1h) is swept on a writer's
+  first write to a dataset; _last_folder and the dataset catalog skip debris
+  names. Adds FileWriter.write_bytes. Crash test kills a child mid-write.
+- Pin Linux CI to ubuntu-24.04 so Python 3.9 jobs can run (#21) [Bruno
+  Rahle]
+
+  ubuntu-latest now resolves to Ubuntu 26.04, which has no Python 3.9
+  build in the setup-python manifest, so the linter job fails before
+  any project code runs and every downstream test job is skipped.
+
+
+0.13.0 (2026-10-04)
+-------------------
 
 Fix
 ~~~
@@ -11,6 +30,7 @@ Fix
 
 Other
 ~~~~~
+- Release: version 0.13.0 🚀 [Bruno Rahle, Claude Opus 5.5]
 - Preserve stable container latest and record registry digests (#19)
   [Bruno Rahle]
 - Contain dataset catalog metadata and handle symlink loops (#18) [Bruno
