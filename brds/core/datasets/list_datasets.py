@@ -5,6 +5,7 @@ from typing import Any, Dict, List
 
 from fastapi import HTTPException
 
+from ..fs.reader import _is_debris
 from ..security import get_safe_path
 from .dataset_info import DatasetInfo
 
@@ -38,6 +39,8 @@ def list_datasets() -> List[DatasetInfo]:
     dataset_data: Dict[str, Dict[str, Any]] = defaultdict(dict)
 
     for dataset_path in root.glob("**/*.*"):
+        if any(_is_debris(part) for part in dataset_path.relative_to(root).parts):
+            continue
         try:
             safe_path = get_safe_path(str(dataset_path), root_folder=str(root))
             if not safe_path.is_file():
