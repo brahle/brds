@@ -39,7 +39,9 @@ receipt also records its image ID.
 
 The publication chain is **validation → GitHub release → PyPI → Docker Hub**.
 A failed/skipped upstream job blocks subsequent publication. The PyPI job
-verifies and uploads the saved distributions. Only after it succeeds does the
+verifies the saved distributions and uploads them with PyPI Trusted Publishing:
+it runs in the `pypi` environment and exchanges a GitHub OIDC token for a
+short-lived PyPI token, so no PyPI API token is stored as a secret. Only after it succeeds does the
 Docker job verify the archive and image ID, load it, and push that same
 image under its version tag. A separate serialized job then considers `latest`.
 No publication or promotion job rebuilds. Artifact downloads use IDs returned by the successful validation job within
@@ -114,7 +116,7 @@ and SHA-256 hash:
 - `requirements-build.lock`: the pinned PEP 517 backend from `pyproject.toml`,
   the build frontend and their dependencies, used only in the build stage.
 - `requirements-publish.lock`: Twine and its dependencies, used only on the
-  validation/PyPI runners.
+  validation runner for `twine check --strict`.
 
 Template lookup uses the installed package location, so the server and its
 HTML pages also work outside a source checkout. The final image contains the

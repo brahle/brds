@@ -97,8 +97,12 @@ This project uses [semantic versioning](https://semver.org/) and tags releases w
 Every time a new tag is created and pushed to the remote repo, github actions will
 automatically create a new release on github and trigger a release on PyPI.
 
-For this to work you need to setup a secret called `PIPY_API_TOKEN` on the project settings>secrets, 
-this token can be generated on [pypi.org](https://pypi.org/account/).
+PyPI publishing uses [Trusted Publishing](https://docs.pypi.org/trusted-publishers/),
+so no PyPI token is stored in the repository. The `brds` project on pypi.org has a
+GitHub publisher for owner `brahle`, repository `brds`, workflow `release.yml` and
+environment `pypi`. If any of those names change, update the publisher on pypi.org
+first. The Docker Hub push still uses the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
+repository secrets.
 
 To trigger a new release all you need to do is.
 

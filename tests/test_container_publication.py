@@ -408,3 +408,18 @@ def test_documented_smoke_tag_matches_the_validated_image():
     document = (ROOT / "docs/container-release.md").read_text()
     assert "brds:container-test" not in document
     assert "python3 scripts/check_container.py brds:release-test" in document
+
+
+def test_pypi_publication_uses_trusted_publishing_not_a_stored_token():
+    deploy = workflow()["jobs"]["deploy"]
+    assert deploy["permissions"] == {"id-token": "write"}
+    assert deploy["environment"]["name"] == "pypi"
+    steps = deploy["steps"]
+    uses = [step.get("uses", "") for step in steps]
+    publish = next(i for i, ref in enumerate(uses) if ref.startswith("pypa/gh-action-pypi-publish@"))
+    verify = next(i for i, step in enumerate(steps) if "sha256sum --check distributions.sha256" in step.get("run", ""))
+    assert verify < publish
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        text = path.read_text()
+        assert "PYPI_API_TOKEN" not in text, path
+        assert "twine upload" not in text, path
