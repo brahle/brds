@@ -181,7 +181,7 @@ def _last_folder(folder: str, allowed_root: _Optional[str] = None) -> str:
     if allowed_root is not None:
         folder = str(_get_safe_path(folder, root_folder=allowed_root))
     try:
-        selected = _join(folder, sorted(_listdir(folder), reverse=True)[0])
+        selected = _join(folder, sorted((n for n in _listdir(folder) if not _is_debris(n)), reverse=True)[0])
         if allowed_root is not None:
             return str(_get_safe_path(selected, root_folder=allowed_root))
         return selected
